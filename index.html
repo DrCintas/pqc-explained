@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Quantum Cryptography, Explained</title>
+<meta name="description" content="A plain-English guide to cryptography and post-quantum cryptography: what breaks, what replaces it, what changed this week, and what to do about it. By Dr. Alvaro Cintas.">
+<meta property="og:title" content="Post-Quantum Cryptography, Explained">
+<meta property="og:description" content="Cryptography → quantum computers → the new standards → what to do now. Plain English, real diagrams, no panic.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@dr_cintas">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='8' fill='%23ffd84d' stroke='%23141414' stroke-width='3'/%3E%3Cpath d='M14 19v-4a6 6 0 0 1 12 0v4' fill='none' stroke='%23141414' stroke-width='3'/%3E%3Crect x='11' y='19' width='18' height='13' rx='2' fill='%23141414'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Shared SVG parts used by every diagram -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#141414"/>
+    </marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c2410c"/>
+    </marker>
+    <symbol id="i-person" viewBox="0 0 60 70">
+      <circle cx="30" cy="18" r="14" stroke="#141414" stroke-width="3"/>
+      <rect x="7" y="38" width="46" height="30" rx="15" stroke="#141414" stroke-width="3"/>
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 64 26">
+      <circle cx="13" cy="13" r="10" stroke="#141414" stroke-width="3"/>
+      <circle cx="13" cy="13" r="3.5" fill="#fffdf8" stroke="#141414" stroke-width="2"/>
+      <path d="M23 10h38v6H23z" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M47 16v7M55 16v5" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 40 50">
+      <path d="M10 23V14a10 10 0 0 1 20 0v9" fill="none" stroke="#141414" stroke-width="3.5"/>
+      <rect x="3" y="22" width="34" height="26" rx="5" stroke="#141414" stroke-width="3"/>
+      <circle cx="20" cy="33" r="3.5" fill="#141414"/><path d="M20 35v6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-lock-open" viewBox="0 0 40 50">
+      <path d="M10 23V12a10 10 0 0 1 20 0v3" fill="none" stroke="#141414" stroke-width="3.5"/>
+      <rect x="3" y="22" width="34" height="26" rx="5" stroke="#141414" stroke-width="3"/>
+      <circle cx="20" cy="33" r="3.5" fill="#141414"/><path d="M20 35v6" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-env" viewBox="0 0 56 40">
+      <rect x="2" y="2" width="52" height="36" rx="5" stroke="#141414" stroke-width="3"/>
+      <path d="M3 5l25 18L53 5" fill="none" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Back to top">
+      <span class="brand-mark">
+        <svg width="16" height="18" viewBox="0 0 40 50" aria-hidden="true"><use href="#i-lock" fill="#fffdf8"/></svg>
+      </span>
+      PQC&nbsp;Explained
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#basics">01 Basics</a>
+      <a href="#quantum">02 Quantum</a>
+      <a href="#new">03 New algorithms</a>
+      <a href="#timeline">04 Timeline</a>
+      <a href="#news">05 This week</a>
+      <a href="#action">06 What to do</a>
+      <a href="#glossary">Glossary</a>
+      <a href="#resources">Resources</a>
+    </nav>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main id="top">
+
+<!-- ======================= HERO ======================= -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-row">
+      <span class="eyebrow"><span class="dot"></span>Free guide · no PhD required</span>
+      <span class="chip y">Updated Dec 3, 2026</span>
+    </div>
+    <h1>Post&#8209;Quantum<br>Cryptography,<br><span class="hl">Explained.</span></h1>
+    <p class="lede">
+      Last week the internet's security plans got a little more urgent. This guide starts from <strong>"what even is encryption?"</strong>
+      and walks you all the way to <strong>what your team should do on Monday</strong>. It uses plain English and real diagrams, and you can open the deeper math whenever you want it.
+    </p>
+    <div class="hero-row">
+      <a class="btn y" href="#basics">Start from zero →</a>
+      <a class="btn" href="#news">Just tell me what happened</a>
+      <a class="btn" href="#action">I need a migration plan</a>
+    </div>
+    <div class="author">
+      <div class="avatar">AC</div>
+      <div><b>Dr. Alvaro Cintas</b> · ~10 years working on post-quantum cryptography (PhD on it) · <a href="https://x.com/dr_cintas" target="_blank" rel="noopener">@dr_cintas</a></div>
+    </div>
+
+    <div class="tldr rv">
+      <div class="tldr-head"><span>The 60-second version</span><span>4 ideas</span></div>
+      <div class="tldr-grid">
+        <div class="tldr-item">
+          <div class="n">01</div>
+          <h3>The internet runs on math puzzles</h3>
+          <p>RSA and elliptic curves keep your data safe because some math problems are too hard for normal computers.</p>
+        </div>
+        <div class="tldr-item">
+          <div class="n">02</div>
+          <h3>Quantum computers solve those puzzles</h3>
+          <p>A big enough quantum computer running Shor's algorithm would break RSA and elliptic curves completely.</p>
+        </div>
+        <div class="tldr-item">
+          <div class="n">03</div>
+          <h3>We already have replacements</h3>
+          <p>Since 2024 there are US standards (ML-KEM, ML-DSA, SLH-DSA) built on math that quantum computers can't shortcut, as far as we know.</p>
+        </div>
+        <div class="tldr-item">
+          <div class="n">04</div>
+          <h3>Migrate now, and make it swappable</h3>
+          <p>New research keeps finding cracks faster, now with AI helping. Don't panic, but don't wait, and design so you can switch algorithms quickly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 01 BASICS ======================= -->
+<section class="part" id="basics">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>01</span> Cryptography 101</div>
+      <h2>Locks, keys &amp;<br>one-way math</h2>
+      <p class="sub">Before we talk about quantum anything, here's what cryptography does for you every few seconds without you noticing.</p>
+    </div>
+
+    <div class="read">
+      <p>Every time you open a banking app, send a WhatsApp message or see the little padlock in your browser, cryptography is doing three jobs at once:</p>
+    </div>
+
+    <div class="grid3 rv">
+      <div class="card b">
+        <span class="chip">Job 1</span>
+        <h4>Keep it secret</h4>
+        <p>Only the right person can read the message. Everyone else sees gibberish.</p>
+        <div class="meta">= encryption</div>
+      </div>
+      <div class="card m">
+        <span class="chip">Job 2</span>
+        <h4>Prove who sent it</h4>
+        <p>You know the update really came from Apple and not from someone pretending to be Apple.</p>
+        <div class="meta">= digital signatures</div>
+      </div>
+      <div class="card y">
+        <span class="chip">Job 3</span>
+        <h4>Detect tampering</h4>
+        <p>If one comma changes on the way, you'll know. Nobody can quietly edit the message.</p>
+        <div class="meta">= hashes &amp; MACs</div>
+      </div>
+    </div>
+
+    <div class="read">
+      <h3 class="t">Two kinds of locks</h3>
+      <p>There are two big families of encryption. The difference between them is the whole reason quantum computers matter, so it's worth getting this one right.</p>
+      <p><b>Symmetric encryption</b> (like AES) is a lockbox where the same key locks and unlocks. It's fast and very strong. But it has an annoying problem: you and the other person need the same key before you start. How do you send someone a key over the internet without anyone copying it?</p>
+      <p><b>Asymmetric encryption</b>, also called public-key cryptography (RSA, elliptic curves), solves that. Everyone gets a pair: a <mark>public key</mark> you can hand out to the whole world, and a <mark>private key</mark> you never share.</p>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 1 · Two kinds of locks</span></div>
+      <div class="fig-body">
+        <svg viewBox="0 0 880 300" role="img" aria-labelledby="f1t">
+          <title id="f1t">Symmetric: Alice and Bob share the same key for one lockbox. Asymmetric: Bob mails an open padlock, Alice snaps it shut on a box, and only Bob's private key opens it.</title>
+          <!-- left panel -->
+          <rect x="10" y="10" width="420" height="280" rx="12" fill="#f4efe6" stroke="#141414" stroke-width="2.5"/>
+          <text x="30" y="42" class="svg-mono" font-size="13" font-weight="700" letter-spacing="1">SYMMETRIC</text>
+          <text x="30" y="64" class="svg-body" font-size="14" fill="#3d3a35">One key locks and unlocks</text>
+          <use href="#i-person" x="40" y="105" width="60" height="70" fill="#7aa7ff"/>
+          <text x="70" y="196" text-anchor="middle" class="svg-mono" font-size="13" font-weight="700">Alice</text>
+          <use href="#i-person" x="340" y="105" width="60" height="70" fill="#7fdcac"/>
+          <text x="370" y="196" text-anchor="middle" class="svg-mono" font-size="13" font-weight="700">Bob</text>
+          <rect x="180" y="118" width="80" height="54" rx="6" fill="#ffd84d" stroke="#141414" stroke-width="3"/>
+          <path d="M180 134h80" stroke="#141414" stroke-width="3"/>
+          <use href="#i-lock" x="206" y="132" width="28" height="35" fill="#fffdf8"/>
+          <path d="M110 145H170" stroke="#141414" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#ah)"/>
+          <path d="M270 145H330" stroke="#141414" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#ah)"/>
+          <use href="#i-key" x="42" y="208" width="56" height="23" fill="#ffd84d"/>
+          <use href="#i-key" x="342" y="208" width="56" height="23" fill="#ffd84d"/>
+          <text x="220" y="224" text-anchor="middle" class="svg-mono" font-size="12">◂ identical keys ▸</text>
+          <rect x="30" y="246" width="380" height="30" rx="7" fill="#ffd9c7" stroke="#141414" stroke-width="2"/>
+          <text x="220" y="266" text-anchor="middle" class="svg-body" font-size="13.5" font-weight="600">Catch: how does Bob get that key safely?</text>
+
+          <!-- right panel -->
+          <rect x="450" y="10" width="420" height="280" rx="12" fill="#f4efe6" stroke="#141414" stroke-width="2.5"/>
+          <text x="470" y="42" class="svg-mono" font-size="13" font-weight="700" letter-spacing="1">ASYMMETRIC (PUBLIC-KEY)</text>
+          <text x="470" y="64" class="svg-body" font-size="14" fill="#3d3a35">Anyone can lock. Only Bob can unlock.</text>
+          <use href="#i-person" x="470" y="128" width="60" height="70" fill="#7aa7ff"/>
+          <text x="500" y="218" text-anchor="middle" class="svg-mono" font-size="13" font-weight="700">Alice</text>
+          <use href="#i-person" x="780" y="128" width="60" height="70" fill="#7fdcac"/>
+          <text x="810" y="218" text-anchor="middle" class="svg-mono" font-size="13" font-weight="700">Bob</text>
+          <path d="M775 128C725 86 585 86 538 128" fill="none" stroke="#141414" stroke-width="2.5" marker-end="url(#ah)"/>
+          <rect x="641" y="78" width="28" height="36" fill="#f4efe6"/>
+          <use href="#i-lock-open" x="641" y="78" width="28" height="35" fill="#7fdcac"/>
+          <text x="655" y="140" text-anchor="middle" class="svg-mono" font-size="11.5">① Bob hands out an open padlock</text>
+          <text x="655" y="156" text-anchor="middle" class="svg-mono" font-size="11.5" fill="#6f6a61">(public key)</text>
+          <path d="M538 196C585 240 725 240 775 196" fill="none" stroke="#141414" stroke-width="2.5" marker-end="url(#ah)"/>
+          <rect x="632" y="214" width="46" height="30" rx="4" fill="#ffd84d" stroke="#141414" stroke-width="2.5"/>
+          <use href="#i-lock" x="646" y="219" width="18" height="22" fill="#7fdcac"/>
+          <text x="655" y="190" text-anchor="middle" class="svg-mono" font-size="11.5">② Alice snaps it shut, sends box</text>
+          <use href="#i-key" x="784" y="236" width="52" height="21" fill="#ff6b35"/>
+          <text x="752" y="278" text-anchor="middle" class="svg-mono" font-size="11.5">③ Bob's private key opens it</text>
+        </svg>
+      </div>
+      <figcaption><b>The padlock trick.</b> Bob can mail open padlocks to the whole world. Anyone can click one shut, but only Bob has the key that opens it. That's public-key crypto.</figcaption>
+    </figure>
+
+    <div class="read">
+      <div class="analogy rv">
+        <span class="callout-label">Analogy</span>
+        <p>Think of a <b>mailbox with a slot</b>. Anyone walking by can drop a letter in (that's the public key). Only the owner has the key to open the box and read the letters (that's the private key).</p>
+      </div>
+
+      <p>In practice the internet uses <b>both</b>. Public-key crypto is slow, so we only use it at the start of a connection to agree on a fresh symmetric key. Then the fast symmetric lock (AES) takes over for the actual data. Keep this in mind, because <mark>quantum computers attack the first step, not the second.</mark></p>
+
+      <h3 class="t">Why can't someone just work out the private key?</h3>
+      <p>The public and private keys are mathematically linked. So why can't an attacker look at the public key and calculate the private one? Because the link goes through a <b>one-way problem</b>: easy to compute in one direction, absurdly hard to reverse.</p>
+      <p>RSA's one-way problem is multiplication. Multiplying two prime numbers is instant. Taking the result and finding the two primes again (factoring) is brutally hard once the numbers get big.</p>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 2 · A one-way street</span></div>
+      <div class="fig-body">
+        <svg viewBox="0 0 880 230" role="img" aria-labelledby="f2t">
+          <title id="f2t">Multiplying 61 by 53 to get 3233 is easy. Going back from 3233 to 61 and 53 is hard.</title>
+          <rect x="40" y="62" width="230" height="104" rx="12" fill="#dbe7ff" stroke="#141414" stroke-width="3"/>
+          <text x="155" y="96" text-anchor="middle" class="svg-mono" font-size="12" fill="#3d3a35">TWO SECRET PRIMES</text>
+          <text x="155" y="140" text-anchor="middle" class="svg-disp" font-size="38">61 × 53</text>
+          <rect x="610" y="62" width="230" height="104" rx="12" fill="#ffd84d" stroke="#141414" stroke-width="3"/>
+          <text x="725" y="96" text-anchor="middle" class="svg-mono" font-size="12" fill="#3d3a35">PUBLIC NUMBER</text>
+          <text x="725" y="140" text-anchor="middle" class="svg-disp" font-size="38">3,233</text>
+          <path d="M285 88H592" stroke="#141414" stroke-width="3" marker-end="url(#ah)"/>
+          <rect x="358" y="60" width="160" height="26" rx="13" fill="#d6f5e4" stroke="#141414" stroke-width="2"/>
+          <text x="438" y="78" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">EASY · instant</text>
+          <path d="M592 142H285" stroke="#c2410c" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#ah-o)"/>
+          <rect x="328" y="154" width="220" height="26" rx="13" fill="#ffd9c7" stroke="#141414" stroke-width="2"/>
+          <text x="438" y="172" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">HARD · guess and check</text>
+          <text x="440" y="214" text-anchor="middle" class="svg-body" font-size="14" fill="#3d3a35">Real RSA numbers have ~617 digits, not 4. Going backwards takes classical computers longer than the age of the universe.</text>
+        </svg>
+      </div>
+      <figcaption><b>Trapdoor functions.</b> Easy forward, hard backward, unless you hold the secret (the "trapdoor"). Elliptic-curve crypto uses a different one-way problem (the discrete logarithm), but the idea is the same.</figcaption>
+    </figure>
+
+    <div class="widget rv" id="factor-widget">
+      <div class="widget-head"><span>Try it · multiply vs. factor</span><span class="live">runs in your browser</span></div>
+      <div class="widget-body">
+        <p class="hint">Pick a pair of primes. Multiplying them takes no time. Then watch your computer try to go backwards by brute force (trial division). Every few extra digits makes it dramatically slower.</p>
+        <div class="presets" role="group" aria-label="Prime pairs">
+          <button class="btn sm" data-p="61" data-q="53" aria-pressed="true">4 digits</button>
+          <button class="btn sm" data-p="10007" data-q="10009" aria-pressed="false">9 digits</button>
+          <button class="btn sm" data-p="1000003" data-q="1000033" aria-pressed="false">13 digits</button>
+          <button class="btn sm" data-p="10000019" data-q="10000079" aria-pressed="false">15 digits</button>
+        </div>
+        <div class="factor-grid">
+          <div class="pane easy">
+            <h5>Forward: p × q <span>● easy</span></h5>
+            <div class="big" id="fw-out">—</div>
+            <div class="stat" id="fw-stat"></div>
+          </div>
+          <div class="pane hard">
+            <h5>Backward: find p, q <span>● hard</span></h5>
+            <div class="big" id="bw-out">—</div>
+            <div class="stat" id="bw-stat"></div>
+          </div>
+        </div>
+        <p class="hint" style="margin:16px 0 0">Real RSA-2048 uses a 617-digit number. Smarter classical methods than this one exist, but even they can't get anywhere close. <b>A quantum computer running Shor's algorithm could.</b></p>
+      </div>
+    </div>
+
+    <div class="read">
+      <details class="deeper">
+        <summary><span class="tag">Go deeper</span> What about hashes and AES? Are they in trouble too? <span class="pm">+</span></summary>
+        <div class="body">
+          <p>Mostly no, and this is good news. Hash functions (like SHA-256) and symmetric ciphers (like AES) don't rely on a neat mathematical structure that a quantum computer can exploit. The best known quantum attack on them is <b>Grover's algorithm</b>, which gives a "square-root" speed-up for brute-force search.</p>
+          <p>In practice that roughly halves the effective security level: AES-128 behaves more like ~64-bit security against an idealized quantum attacker, and AES-256 like ~128-bit. That's why the usual advice is simply <b>use AES-256 and SHA-256 or bigger</b>. And Grover is very hard to run in parallel, so even that halving is pessimistic.</p>
+          <p>The real damage is to <b>public-key</b> crypto: RSA, Diffie-Hellman and elliptic curves (ECDH, ECDSA, Ed25519). Those don't get weakened. They get broken.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 02 QUANTUM ======================= -->
+<section class="part" id="quantum">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>02</span> The quantum problem</div>
+      <h2>Why a quantum<br>computer changes it</h2>
+      <p class="sub">Quantum computers aren't just faster computers. They're good at a very specific kind of problem, and unluckily for us, RSA and elliptic curves are exactly that kind.</p>
+    </div>
+
+    <div class="read">
+      <h3 class="t" style="margin-top:0">First, a myth</h3>
+      <div class="warn rv">
+        <span class="callout-label">Myth</span>
+        <p>"A quantum computer tries every possible answer at the same time." <b>Not really.</b> If it did, it would break everything, including AES. It doesn't.</p>
+      </div>
+      <p>A qubit can be in a blend (a "superposition") of 0 and 1. With many qubits you get a huge blend of possibilities. The catch: when you look at the result, you only get <b>one</b> random answer out. The art of quantum algorithms is to make the wrong answers <b>cancel each other out</b> and the right ones <b>reinforce</b>, like waves in water, before you look.</p>
+      <p>That trick only works for problems with a hidden pattern or rhythm. Most problems don't have one. Factoring does.</p>
+
+      <div class="analogy rv">
+        <span class="callout-label">Analogy</span>
+        <p>Imagine a song where a drum beat repeats every <i>N</i> seconds, buried under a lot of noise. Listening second by second, it takes forever to find <i>N</i>. But a tuning device that resonates only with repeating patterns would pick up the beat almost immediately.</p>
+        <p><b>Shor's algorithm (1994)</b> is that tuning device. It turns "factor this number" into "find the repeating beat in this sequence," and quantum interference finds the beat fast. Once you have the beat, the factors follow with ordinary math.</p>
+      </div>
+
+      <p>The same trick breaks the elliptic-curve problem too. So one algorithm takes out <b>RSA, Diffie-Hellman, ECDH, ECDSA and EdDSA</b>, which covers basically all the public-key crypto on today's internet.</p>
+    </div>
+
+    <div class="tbl-wrap rv">
+      <table class="tbl">
+        <thead><tr><th>What it is</th><th>Used for</th><th>Quantum attack</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>RSA</td><td>Key exchange, signatures, certificates</td><td>Shor</td><td><span class="chip r">Broken</span></td></tr>
+          <tr><td>Elliptic curves (ECDH, ECDSA, Ed25519)</td><td>Key exchange, signatures, crypto wallets</td><td>Shor</td><td><span class="chip r">Broken</span></td></tr>
+          <tr><td>Diffie-Hellman (classic)</td><td>Key exchange</td><td>Shor</td><td><span class="chip r">Broken</span></td></tr>
+          <tr><td>AES-128</td><td>Encrypting data</td><td>Grover</td><td><span class="chip o">Weakened</span></td></tr>
+          <tr><td>AES-256, SHA-256/384</td><td>Encrypting data, hashing</td><td>Grover</td><td><span class="chip m">Fine</span></td></tr>
+          <tr><td>ML-KEM, ML-DSA, SLH-DSA</td><td>The new standards</td><td>None practical known</td><td><span class="chip m">Built for this</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="read">
+      <h3 class="t">"But nobody has that quantum computer yet"</h3>
+      <p>True. Breaking RSA-2048 needs a large, error-corrected quantum computer (people call it a <b>CRQC</b>, a cryptographically relevant quantum computer). Nobody has one today, and nobody knows exactly when one will exist. The day it does is nicknamed <b>Q-Day</b>.</p>
+      <p>So why the rush? Because of an attack that's already happening:</p>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 3 · Harvest now, decrypt later</span></div>
+      <div class="fig-body">
+        <svg viewBox="0 0 880 250" role="img" aria-labelledby="f3t">
+          <title id="f3t">An attacker records encrypted traffic today, stores it for years, and decrypts it once a quantum computer arrives.</title>
+          <path d="M40 176H846" stroke="#141414" stroke-width="3" marker-end="url(#ah)"/>
+          <!-- today -->
+          <circle cx="120" cy="176" r="9" fill="#ffd84d" stroke="#141414" stroke-width="3"/>
+          <text x="120" y="208" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">TODAY</text>
+          <text x="120" y="226" text-anchor="middle" class="svg-mono" font-size="11" fill="#6f6a61">2026</text>
+          <use href="#i-env" x="70" y="58" width="44" height="32" fill="#fffdf8"/>
+          <use href="#i-env" x="96" y="78" width="44" height="32" fill="#fffdf8"/>
+          <use href="#i-lock" x="124" y="96" width="20" height="25" fill="#7fdcac"/>
+          <text x="120" y="42" text-anchor="middle" class="svg-mono" font-size="11.5">① copy encrypted traffic</text>
+          <!-- storage -->
+          <path d="M160 100H300" stroke="#141414" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#ah)"/>
+          <g transform="translate(312 58)">
+            <path d="M0 14v62c0 8 26 14 58 14s58-6 58-14V14" fill="#dbe7ff" stroke="#141414" stroke-width="3"/>
+            <ellipse cx="58" cy="14" rx="58" ry="12" fill="#dbe7ff" stroke="#141414" stroke-width="3"/>
+            <path d="M0 40c0 8 26 14 58 14s58-6 58-14M0 60c0 8 26 14 58 14s58-6 58-14" fill="none" stroke="#141414" stroke-width="2"/>
+          </g>
+          <text x="370" y="42" text-anchor="middle" class="svg-mono" font-size="11.5">② store it. Storage is cheap.</text>
+          <!-- waiting band -->
+          <rect x="140" y="148" width="480" height="18" rx="4" fill="#fff0b3" stroke="#141414" stroke-width="2"/>
+          <text x="380" y="161" text-anchor="middle" class="svg-mono" font-size="10.5">your secrets are still valuable here?</text>
+          <!-- qday -->
+          <path d="M640 120V176" stroke="#141414" stroke-width="3"/>
+          <rect x="580" y="68" width="120" height="52" rx="8" fill="#ff6b35" stroke="#141414" stroke-width="3"/>
+          <text x="640" y="91" text-anchor="middle" class="svg-disp" font-size="17">Q-DAY</text>
+          <text x="640" y="109" text-anchor="middle" class="svg-mono" font-size="10.5">quantum computer</text>
+          <text x="640" y="208" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">FUTURE ?</text>
+          <text x="640" y="226" text-anchor="middle" class="svg-mono" font-size="11" fill="#6f6a61">nobody knows when</text>
+          <!-- decrypted -->
+          <path d="M704 94H746" stroke="#141414" stroke-width="2.5" marker-end="url(#ah)"/>
+          <use href="#i-env" x="756" y="72" width="56" height="40" fill="#ffd9c7"/>
+          <use href="#i-lock-open" x="800" y="92" width="22" height="28" fill="#ff6b35"/>
+          <text x="790" y="42" text-anchor="middle" class="svg-mono" font-size="11.5">③ decrypt everything</text>
+        </svg>
+      </div>
+      <figcaption><b>The threat is retroactive.</b> Anything encrypted with RSA or elliptic curves today can be recorded now and opened later. Medical records, state secrets, trade secrets and long-term keys all have a shelf life longer than "a few years."</figcaption>
+    </figure>
+
+    <div class="read">
+      <p>There's a neat way to reason about this, from the researcher Michele Mosca. Ask yourself three questions:</p>
+      <ul>
+        <li><b>x</b>: how many years does my data need to stay secret?</li>
+        <li><b>y</b>: how many years will it take me to migrate to quantum-safe crypto?</li>
+        <li><b>z</b>: how many years until a quantum computer can break today's crypto?</li>
+      </ul>
+      <p>If <b>x + y &gt; z</b>, you already have a problem. Play with it:</p>
+    </div>
+
+    <div class="widget rv" id="mosca">
+      <div class="widget-head"><span>Mosca's inequality · am I already late?</span><span class="live">interactive</span></div>
+      <div class="widget-body">
+        <div class="mosca-grid">
+          <div class="slider">
+            <label for="mx">x · shelf life of your data</label>
+            <div class="help">Passwords: ~1 yr. Health or legal data: 25+ yrs.</div>
+            <div class="val"><span id="mx-v">10</span> yrs</div>
+            <input type="range" id="mx" min="0" max="30" value="10">
+          </div>
+          <div class="slider">
+            <label for="my">y · time to migrate</label>
+            <div class="help">Big organizations typically take many years.</div>
+            <div class="val"><span id="my-v">6</span> yrs</div>
+            <input type="range" id="my" min="1" max="15" value="6">
+          </div>
+          <div class="slider">
+            <label for="mz">z · years until Q-Day</label>
+            <div class="help">Your guess. Expert estimates vary a lot.</div>
+            <div class="val"><span id="mz-v">12</span> yrs</div>
+            <input type="range" id="mz" min="1" max="30" value="12">
+          </div>
+        </div>
+        <div class="mosca-viz">
+          <div class="mtrack"><div class="mseg y" id="seg-y">y · migrate</div><div class="mseg x" id="seg-x">x · keep secret</div><div class="mline" id="mline"></div></div>
+          <div class="mtrack"><div class="mseg z" id="seg-z">z · until Q-Day</div><div class="mline" id="mline2"></div></div>
+          <div class="mscale"><span>today</span><span>+15 yrs</span><span>+30 yrs</span><span>+45 yrs</span></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+
+    <div class="read">
+      <details class="deeper">
+        <summary><span class="tag">Go deeper</span> How big would the quantum computer need to be? <span class="pm">+</span></summary>
+        <div class="body">
+          <p>Today's quantum chips have hundreds to a few thousand <b>physical</b> qubits, and they're noisy. Running Shor on RSA-2048 needs <b>logical</b> qubits, meaning error-corrected qubits that each take many physical ones to build. The estimates keep moving <b>down</b> as researchers find better circuits and error-correction tricks. A few years ago people talked about tens of millions of physical qubits. Newer estimates are far smaller.</p>
+          <p>That trend is the point. The finish line keeps getting closer from both sides: the hardware gets better and the algorithms get cheaper. That's why standards bodies set hard deadlines instead of waiting for a demo.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 03 NEW ALGORITHMS ======================= -->
+<section class="part" id="new">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>03</span> The replacements</div>
+      <h2>Meet the new<br>locks</h2>
+      <p class="sub">Post-quantum cryptography (PQC) is regular software running on regular computers. It just uses math problems that quantum computers don't seem to have a shortcut for.</p>
+    </div>
+
+    <div class="read">
+      <div class="note rv">
+        <span class="callout-label">Clear up a confusion</span>
+        <p><b>Post-quantum cryptography ≠ quantum cryptography.</b> PQC doesn't need any quantum hardware. It's new math running on your phone and your servers. "Quantum cryptography" (like QKD) is a different thing that uses physics and special equipment.</p>
+      </div>
+      <p>In 2016 NIST (the US standards agency) opened a public competition. Cryptographers from around the world submitted 69 complete candidates, then spent years attacking each other's designs. Several fell along the way, some of them dramatically. The survivors became standards in <b>August 2024</b>:</p>
+    </div>
+
+    <div class="grid3 rv">
+      <div class="card algo b">
+        <div class="top"><div><div class="name">ML-KEM</div><div class="aka">formerly CRYSTALS-Kyber · FIPS 203</div></div><span class="chip">KEM</span></div>
+        <p class="job"><b>Replaces:</b> RSA / ECDH key exchange. It's how two computers agree on a secret key. This is the one that protects you against harvest-now-decrypt-later.</p>
+        <dl><dt>Math</dt><dd>Module lattices</dd><dt>Speed</dt><dd>Very fast</dd><dt>Size</dt><dd>~1 KB keys</dd></dl>
+      </div>
+      <div class="card algo m">
+        <div class="top"><div><div class="name">ML-DSA</div><div class="aka">formerly CRYSTALS-Dilithium · FIPS 204</div></div><span class="chip">Signature</span></div>
+        <p class="job"><b>Replaces:</b> RSA / ECDSA signatures. The general-purpose choice for proving who you are: certificates, software updates, logins.</p>
+        <dl><dt>Math</dt><dd>Module lattices</dd><dt>Speed</dt><dd>Fast</dd><dt>Size</dt><dd>~2–3 KB sigs</dd></dl>
+      </div>
+      <div class="card algo y">
+        <div class="top"><div><div class="name">SLH-DSA</div><div class="aka">formerly SPHINCS+ · FIPS 205</div></div><span class="chip">Signature</span></div>
+        <p class="job"><b>The backup plan.</b> Built only from hash functions, the most trusted building block we have. Bigger and slower, but its security doesn't depend on lattices at all.</p>
+        <dl><dt>Math</dt><dd>Hash functions</dd><dt>Speed</dt><dd>Slow to sign</dd><dt>Size</dt><dd>~8–50 KB sigs</dd></dl>
+      </div>
+    </div>
+
+    <div class="read">
+      <p>Two more are on the way: <b>FN-DSA</b> (formerly Falcon), a compact lattice signature, and <b>HQC</b>, a key exchange picked in 2025 as a backup to ML-KEM because it's built on different math (error-correcting codes). That "different math" part will matter a lot in <a href="#news">section 05</a>.</p>
+
+      <h3 class="t">What on earth is a lattice?</h3>
+      <p>Two of the three standards rely on lattices, so let's build some intuition.</p>
+      <p>A lattice is just a grid of points that repeats forever, like the dots on this page's background. You can describe the whole grid with two arrows (in 2D): every point is "some number of arrow A plus some number of arrow B." Those arrows are called a <b>basis</b>.</p>
+      <p>The key fact: <mark>the same grid can be described by nice arrows or by terrible arrows.</mark></p>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 4 · Same grid, two descriptions</span></div>
+      <div class="fig-body">
+        <svg id="lattice" viewBox="0 0 880 360" role="img" aria-labelledby="f4t">
+          <title id="f4t">The same lattice of points described by a short, nearly perpendicular basis (private key) and by a long, skinny basis (public key). Finding the closest lattice point to a target is easy with the good basis and hard with the bad one.</title>
+        </svg>
+      </div>
+      <figcaption><b>The private key is a good set of arrows. The public key is a bad set of arrows for the same grid.</b> Both describe exactly the same points. With short, square-ish arrows, finding the grid point closest to the ★ is easy. With long, skinny ones you get lost. Now imagine the grid has <b>hundreds of dimensions</b> instead of two.</figcaption>
+    </figure>
+
+    <div class="read">
+      <div class="analogy rv">
+        <span class="callout-label">Analogy</span>
+        <p>Directions in Manhattan: "walk 3 blocks east, 2 blocks north." Easy. Now someone gives you directions using two streets that run almost parallel: "go 4,017 steps along Diagonal Ave, then −3,998 along Slanted St." You'll end up in the right place in theory, but if you start from a random spot and ask "which intersection is closest to me?", those directions are close to useless.</p>
+        <p>In 2 dimensions you could still eyeball it. In <b>500+ dimensions</b> nobody, classical or quantum, knows how to do it efficiently.</p>
+      </div>
+
+      <h3 class="t">Learning With Errors, the engine inside ML-KEM</h3>
+      <p>The specific lattice puzzle used by ML-KEM and ML-DSA is called <b>Learning With Errors (LWE)</b>. It sounds fancy, but it's high-school algebra with one twist: every equation has a little bit of noise added.</p>
+    </div>
+
+    <div class="widget rv" id="lwe">
+      <div class="widget-head"><span>Try it · solve for the secret (x, y)</span><span class="live">interactive</span></div>
+      <div class="widget-body">
+        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px">
+          <div class="toggle" role="group" aria-label="Noise">
+            <button type="button" data-noise="0" aria-pressed="true">Without noise</button>
+            <button type="button" data-noise="1" aria-pressed="false">With small noise</button>
+          </div>
+          <button class="btn sm y" id="lwe-solve" type="button">Solve using the first two equations</button>
+        </div>
+        <table class="lwe-table" id="lwe-table" aria-live="polite"></table>
+        <div class="lwe-out" id="lwe-out">Press "Solve" to find x and y from the first two equations, then check them against the rest.</div>
+      </div>
+    </div>
+
+    <div class="read">
+      <p>Without noise it's a school exercise. With a tiny ±1 of noise, every method that "solves" the equations gives an answer the other equations reject. Scale that up to hundreds of unknowns, with all numbers wrapping around a modulus (like a clock), and you get a problem that has resisted attacks for about 20 years.</p>
+
+      <details class="deeper">
+        <summary><span class="tag">Go deeper</span> "Module" lattices and why structure is a trade-off <span class="pm">+</span></summary>
+        <div class="body">
+          <p>Plain LWE needs big keys, because you have to publish a huge random matrix. To shrink them, ML-KEM and ML-DSA use <b>Module-LWE</b>: the matrix is built from polynomials with a lot of internal symmetry, so a small seed describes the whole thing. That's why ML-KEM keys are ~1 KB instead of tens of KB.</p>
+          <p>The cost: <b>structure is something an attacker can try to use.</b> For years the community has watched to see whether the extra algebraic structure of "structured lattices" would give attackers a foothold that plain lattices don't. Until now, nothing practical has come of it. Keep this paragraph in mind for <a href="#news">section 05</a>.</p>
+          <p>Unstructured alternatives exist. FrodoKEM uses plain LWE, and Classic McEliece uses codes. Both are more conservative and much bulkier. Some European agencies (for example Germany's BSI) already recommend them for high-assurance uses.</p>
+        </div>
+      </details>
+
+      <h3 class="t">The trade-off you'll actually notice: size</h3>
+      <p>The new algorithms are fast, often faster than RSA. Where they hurt is <b>size</b>. Keys and signatures are much bigger, which matters for TLS handshakes, certificates, IoT devices and anything that sends lots of small messages.</p>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 5 · Size, in bytes (same scale)</span></div>
+      <div class="fig-body">
+        <div class="legend"><span><i style="background:var(--blue)"></i>public key</span><span><i style="background:var(--orange)"></i>signature / ciphertext</span></div>
+        <div class="bars" id="bars"></div>
+      </div>
+      <figcaption><b>Elliptic curves were tiny.</b> ML-KEM costs ~2 KB per handshake, which is fine for most of the web. ML-DSA certificate chains add up quickly. SLH-DSA has tiny keys but huge signatures. Pick the right tool for each job.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================= 04 TIMELINE ======================= -->
+<section class="part" id="timeline">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>04</span> How we got here</div>
+      <h2>Fifty years<br>in one scroll</h2>
+      <p class="sub">The short version of the thread that started this site, plus the steps in between.</p>
+    </div>
+
+    <div class="timeline read">
+      <div class="tl rv"><div class="card"><div class="when">1977</div><h4>RSA is invented</h4><p>Rivest, Shamir and Adleman publish the first practical public-key system. Its security rests on factoring being hard.</p></div></div>
+      <div class="tl rv"><div class="card"><div class="when">1985</div><h4>Elliptic-curve cryptography</h4><p>Koblitz and Miller independently propose it: same security as RSA with far smaller keys. Together, RSA and ECC end up protecting most of the internet.</p></div></div>
+      <div class="tl hot rv"><div class="card o"><div class="when">1994 <span class="chip r">the warning</span></div><h4>Shor's algorithm</h4><p>Peter Shor shows a quantum computer could factor and compute discrete logs efficiently, which breaks RSA and elliptic curves. No machine exists to run it, so the world mostly shrugs.</p></div></div>
+      <div class="tl rv"><div class="card"><div class="when">2005</div><h4>Learning With Errors</h4><p>Oded Regev introduces LWE, the problem behind most of today's lattice cryptography.</p></div></div>
+      <div class="tl std rv"><div class="card"><div class="when">2016</div><h4>NIST opens the competition</h4><p>A public, multi-year process to pick quantum-safe algorithms. 69 complete submissions in round one.</p></div></div>
+      <div class="tl rv"><div class="card"><div class="when">2022</div><h4>Winners announced, and a big upset</h4><p>Kyber, Dilithium, Falcon and SPHINCS+ are selected. The same year, SIKE, a finalist candidate, is broken in about an hour on a laptop. A great reminder of why we test publicly and keep backups.</p></div></div>
+      <div class="tl std rv"><div class="card m"><div class="when">Aug 2024 <span class="chip m">standards</span></div><h4>ML-KEM, ML-DSA and SLH-DSA become US standards</h4><p>FIPS 203, 204 and 205 are published. Browsers and big platforms already start shipping hybrid post-quantum key exchange.</p></div></div>
+      <div class="tl rv"><div class="card"><div class="when">Mar 2025</div><h4>HQC picked as the backup KEM</h4><p>A code-based key exchange is selected so we don't have all our eggs in the lattice basket.</p></div></div>
+      <div class="tl hot rv"><div class="card"><div class="when">Oct 2026 <span class="chip o">deadline</span></div><h4>NIST sets the end date for RSA &amp; ECC</h4><p>RSA and elliptic curves are <b>deprecated after 2030</b> and <b>disallowed after 2035</b>.</p></div></div>
+      <div class="tl hot rv"><div class="card o"><div class="when">Nov 30, 2026 <span class="chip r">the news</span></div><h4>Anthropic finds a quantum attack on structured lattices</h4><p>It targets the math behind ML-KEM and ML-DSA. It's "galactic," so not a practical threat, but it lowers long-term confidence in structured lattices. <a href="#news">Explained below ↓</a></p></div></div>
+      <div class="tl now rv"><div class="card y"><div class="when">Dec 2, 2026 <span class="chip y">today-ish</span></div><h4>Eight big tech companies: migrate ASAP</h4><p>Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle publish a joint statement backing the US government's guidance to move to NIST's post-quantum algorithms as soon as possible.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 05 NEWS ======================= -->
+<section class="part" id="news">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>05</span> What happened this week</div>
+      <h2>A "galactic" attack,<br>decoded</h2>
+      <p class="sub">The headline sounds scary. Here's what it means, and what it doesn't.</p>
+    </div>
+
+    <div class="grid2 rv">
+      <div class="card o">
+        <span class="chip r">What it is</span>
+        <h4>A real crack in the theory</h4>
+        <p>A new quantum algorithm attacking the <b>structured lattice</b> problems underneath ML-KEM and ML-DSA. It shows the structure we relied on to make keys small isn't as innocent as we hoped.</p>
+      </div>
+      <div class="card m">
+        <span class="chip m">What it isn't</span>
+        <h4>Not a practical break</h4>
+        <p>Nobody can use it to read your traffic, today or with any machine we can foresee. ML-KEM in your browser didn't stop working. It's still far, far better than RSA against a quantum attacker.</p>
+      </div>
+    </div>
+
+    <div class="read">
+      <h3 class="t">What does "galactic" mean?</h3>
+      <p>Computer scientists call an algorithm <b>galactic</b> when it's faster than everything else on paper, but only for inputs so enormous it would never be worth running on anything that fits on Earth (or in our galaxy). It wins the race in theory and never shows up to the real one.</p>
+
+      <div class="analogy rv">
+        <span class="callout-label">Analogy</span>
+        <p>Someone proves a new route from Madrid to Paris is shorter, but it only beats the highway if you're driving a truck a million kilometres long. Interesting, real, worth publishing. Not something that changes your Friday commute.</p>
+      </div>
+
+      <h3 class="t">So why did eight companies tell everyone to hurry up?</h3>
+      <p>Because in cryptography there's an old rule: <mark>attacks only get better, never worse.</mark> Today's galactic algorithm is tomorrow's starting point. Someone will try to shave it down, and they now have a direction to push in.</p>
+      <p>And there's a new factor. This one didn't come from a decade of slow academic grinding. It came out of an AI lab. If AI is speeding up how fast we find weaknesses in math we've studied for years, then "when does the quantum machine arrive?" isn't the only clock any more. The other clock is <b>how fast we discover problems we never saw</b>.</p>
+
+      <div class="note rv">
+        <span class="callout-label">The takeaway</span>
+        <p>This doesn't mean "stop using ML-KEM." Moving off RSA and ECC is still urgent, and ML-KEM is still the right default. It means <b>start now, use hybrids, and make sure you can swap algorithms fast</b> if the picture changes again.</p>
+      </div>
+
+      <details class="deeper">
+        <summary><span class="tag">Go deeper</span> Why does this push towards hybrids and diversity? <span class="pm">+</span></summary>
+        <div class="body">
+          <p>Today's best practice is <b>hybrid key exchange</b>: combine a classical algorithm (X25519) with a post-quantum one (ML-KEM). An attacker has to break <b>both</b>. If a lattice attack ever got practical, you'd still have X25519 against classical attackers. If a quantum computer shows up, you still have ML-KEM.</p>
+          <p>The second lesson is <b>diversity of math</b>. ML-KEM, ML-DSA and FN-DSA all use structured lattices. SLH-DSA (hash-based) and HQC (code-based) don't. News like this makes the case for having non-lattice options ready, especially for long-lived signatures like firmware and root certificates.</p>
+        </div>
+      </details>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 6 · Hybrid key exchange</span></div>
+      <div class="fig-body">
+        <svg viewBox="0 0 880 250" role="img" aria-labelledby="f6t">
+          <title id="f6t">X25519 and ML-KEM each produce a secret. Both go into a combiner that produces one session key. An attacker must break both.</title>
+          <rect x="30" y="30" width="240" height="76" rx="12" fill="#dbe7ff" stroke="#141414" stroke-width="3"/>
+          <text x="150" y="62" text-anchor="middle" class="svg-disp" font-size="20">X25519</text>
+          <text x="150" y="86" text-anchor="middle" class="svg-mono" font-size="11.5">classic · battle-tested</text>
+          <rect x="30" y="144" width="240" height="76" rx="12" fill="#d6f5e4" stroke="#141414" stroke-width="3"/>
+          <text x="150" y="176" text-anchor="middle" class="svg-disp" font-size="20">ML-KEM-768</text>
+          <text x="150" y="200" text-anchor="middle" class="svg-mono" font-size="11.5">post-quantum · new</text>
+          <path d="M276 68C330 68 330 118 368 118" fill="none" stroke="#141414" stroke-width="3" marker-end="url(#ah)"/>
+          <path d="M276 182C330 182 330 132 368 132" fill="none" stroke="#141414" stroke-width="3" marker-end="url(#ah)"/>
+          <text x="318" y="58" text-anchor="middle" class="svg-mono" font-size="11">secret A</text>
+          <text x="318" y="204" text-anchor="middle" class="svg-mono" font-size="11">secret B</text>
+          <rect x="378" y="84" width="170" height="82" rx="12" fill="#ffd84d" stroke="#141414" stroke-width="3"/>
+          <text x="463" y="120" text-anchor="middle" class="svg-disp" font-size="20">COMBINE</text>
+          <text x="463" y="143" text-anchor="middle" class="svg-mono" font-size="11.5">A + B → KDF</text>
+          <path d="M554 125H616" stroke="#141414" stroke-width="3" marker-end="url(#ah)"/>
+          <rect x="626" y="84" width="224" height="82" rx="12" fill="#fffdf8" stroke="#141414" stroke-width="3"/>
+          <use href="#i-key" x="646" y="112" width="64" height="26" fill="#ffd84d"/>
+          <text x="782" y="120" text-anchor="middle" class="svg-disp" font-size="16">SESSION</text>
+          <text x="782" y="142" text-anchor="middle" class="svg-disp" font-size="16">KEY</text>
+          <rect x="626" y="184" width="224" height="36" rx="8" fill="#ffd9c7" stroke="#141414" stroke-width="2"/>
+          <text x="738" y="207" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">attacker must break BOTH</text>
+        </svg>
+      </div>
+      <figcaption><b>Belt and braces.</b> This hybrid (often called <code>X25519MLKEM768</code>) is already on by default in major browsers and CDNs, so a big chunk of web traffic is post-quantum today.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================= 06 ACTION ======================= -->
+<section class="part" id="action">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>06</span> What to do</div>
+      <h2>A migration plan<br>that's actually doable</h2>
+      <p class="sub">For engineering leads, security teams and founders. You don't need a quantum physicist. You need an inventory and a plan.</p>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 7 · Crypto-agility</span></div>
+      <div class="fig-body">
+        <svg viewBox="0 0 880 270" role="img" aria-labelledby="f7t">
+          <title id="f7t">Hard-coded: algorithm calls are scattered all through the code. Agile: the app calls one crypto layer, and algorithms plug in and out like cartridges.</title>
+          <!-- left: hard-coded -->
+          <text x="30" y="34" class="svg-mono" font-size="13" font-weight="700" letter-spacing="1">HARD-CODED</text>
+          <text x="30" y="54" class="svg-body" font-size="13.5" fill="#3d3a35">RSA calls welded in everywhere</text>
+          <rect x="30" y="72" width="380" height="180" rx="12" fill="#f4efe6" stroke="#141414" stroke-width="2.5"/>
+          <g class="svg-mono" font-size="12.5">
+            <rect x="50" y="92" width="96" height="30" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="98" y="112" text-anchor="middle">login</text>
+            <rect x="172" y="92" width="96" height="30" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="220" y="112" text-anchor="middle">payments</text>
+            <rect x="294" y="92" width="96" height="30" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="342" y="112" text-anchor="middle">api</text>
+            <rect x="50" y="200" width="96" height="30" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="98" y="220" text-anchor="middle">backups</text>
+            <rect x="294" y="200" width="96" height="30" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="342" y="220" text-anchor="middle">iot fw</text>
+          </g>
+          <rect x="172" y="146" width="96" height="34" rx="6" fill="#ffd9c7" stroke="#141414" stroke-width="2.5"/>
+          <text x="220" y="168" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">RSA</text>
+          <g stroke="#c2410c" stroke-width="2" fill="none">
+            <path d="M98 122L190 146M220 122V146M342 122L250 146M98 200L190 180M342 200L250 180"/>
+          </g>
+          <text x="220" y="246" text-anchor="middle" class="svg-mono" font-size="11" fill="#c2410c">swap = touch everything</text>
+
+          <!-- right: agile -->
+          <text x="470" y="34" class="svg-mono" font-size="13" font-weight="700" letter-spacing="1">CRYPTO-AGILE</text>
+          <text x="470" y="54" class="svg-body" font-size="13.5" fill="#3d3a35">One layer, swappable cartridges</text>
+          <rect x="470" y="72" width="380" height="180" rx="12" fill="#f4efe6" stroke="#141414" stroke-width="2.5"/>
+          <g class="svg-mono" font-size="12.5">
+            <rect x="490" y="92" width="80" height="28" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="530" y="111" text-anchor="middle">login</text>
+            <rect x="580" y="92" width="80" height="28" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="620" y="111" text-anchor="middle">payments</text>
+            <rect x="670" y="92" width="80" height="28" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="710" y="111" text-anchor="middle">api</text>
+            <rect x="760" y="92" width="72" height="28" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2"/><text x="796" y="111" text-anchor="middle">…</text>
+          </g>
+          <path d="M530 120V136M620 120V136M710 120V136M796 120V136" stroke="#141414" stroke-width="2"/>
+          <rect x="490" y="136" width="342" height="32" rx="7" fill="#ffd84d" stroke="#141414" stroke-width="2.5"/>
+          <text x="661" y="157" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700">crypto layer · one config switch</text>
+          <path d="M661 168V184" stroke="#141414" stroke-width="2.5"/>
+          <g class="svg-mono" font-size="12" font-weight="700">
+            <rect x="500" y="190" width="96" height="40" rx="6" fill="#ebe4d6" stroke="#141414" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="548" y="214" text-anchor="middle" fill="#6f6a61" text-decoration="line-through">RSA</text>
+            <rect x="613" y="186" width="96" height="44" rx="6" fill="#7fdcac" stroke="#141414" stroke-width="2.5"/>
+            <text x="661" y="206" text-anchor="middle">ML-KEM</text><text x="661" y="221" text-anchor="middle" font-weight="400">+X25519</text>
+            <rect x="726" y="190" width="96" height="40" rx="6" fill="#fffdf8" stroke="#141414" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="774" y="214" text-anchor="middle">next one?</text>
+          </g>
+          <text x="661" y="246" text-anchor="middle" class="svg-mono" font-size="11" fill="#138a4c">swap = change one setting</text>
+        </svg>
+      </div>
+      <figcaption><b>Crypto-agility is the real lesson of 2026.</b> The algorithm you pick today may not be the one you run in 2035. Design so that changing it is a config change, not a rewrite.</figcaption>
+    </figure>
+
+    <div class="steps read">
+      <div class="step rv"><div><h4>Make a crypto inventory</h4><p>Find every place you use public-key crypto: TLS, VPNs, SSH, code signing, JWTs, databases, HSMs, vendors, IoT. Many teams call the result a CBOM (cryptographic bill of materials). You can't migrate what you can't see.</p></div></div>
+      <div class="step rv"><div><h4>Rank by shelf life</h4><p>Use Mosca's x + y &gt; z. Data that must stay secret for 10+ years (health, finance, government, IP) and long-lived keys and roots of trust go first.</p></div></div>
+      <div class="step rv"><div><h4>Turn on hybrid key exchange now</h4><p>This is the cheapest, biggest win against harvest-now-decrypt-later. Modern TLS libraries, browsers, CDNs and OpenSSH already support ML-KEM hybrids. Often it's an upgrade plus a config flag.</p></div></div>
+      <div class="step rv"><div><h4>Plan signatures carefully</h4><p>Signatures are harder: bigger certificates, hardware constraints, long-lived roots. Start testing ML-DSA. Consider SLH-DSA for firmware and roots where you want maximum conservatism.</p></div></div>
+      <div class="step rv"><div><h4>Build for agility</h4><p>Put crypto behind one interface. Never hard-code algorithm names, key sizes or buffer lengths. Make sure you can rotate keys and algorithms without shipping new hardware.</p></div></div>
+      <div class="step rv"><div><h4>Ask your vendors</h4><p>"What's your PQC roadmap? Do you support hybrid ML-KEM? When will you support ML-DSA? Can we switch algorithms without a hardware refresh?" Get dates in writing.</p></div></div>
+      <div class="step rv"><div><h4>Test the boring stuff</h4><p>Bigger keys break things in silly ways: packet sizes, middleboxes, fixed-size database columns, embedded memory limits. Test early, in staging, with real traffic.</p></div></div>
+    </div>
+
+    <div class="read">
+      <div class="warn rv">
+        <span class="callout-label">Don't</span>
+        <p>Don't roll your own implementation. Don't wait for "the final final standard." Don't drop classical crypto entirely yet (use hybrids). And don't believe vendors selling "quantum-proof" magic without naming which NIST algorithm they use.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= GLOSSARY ======================= -->
+<section class="part" id="glossary">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>A–Z</span> Glossary</div>
+      <h2>Every acronym,<br>in one line</h2>
+    </div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="gq" type="search" placeholder="Search a term… e.g. KEM, lattice, Q-Day" aria-label="Search glossary">
+      <span class="count" id="gcount"></span>
+    </div>
+    <dl class="gloss" id="gloss">
+      <div class="term"><dt>Symmetric encryption</dt><dd>One shared key locks and unlocks. Fast. Example: AES. Mostly fine against quantum (use 256-bit keys).</dd></div>
+      <div class="term"><dt>Public-key (asymmetric) crypto</dt><dd>A public key anyone can use plus a private key only you hold. Used to agree on keys and sign things. This is what quantum breaks.</dd></div>
+      <div class="term"><dt>RSA</dt><dd>1977 public-key system based on how hard it is to factor big numbers. Broken by Shor's algorithm.</dd></div>
+      <div class="term"><dt>ECC (elliptic-curve crypto)</dt><dd>Smaller, faster public-key crypto (ECDH, ECDSA, Ed25519, X25519). Also broken by Shor.</dd></div>
+      <div class="term"><dt>Hash function</dt><dd>Turns any data into a short fingerprint. You can't reverse it or find two inputs with the same fingerprint. Example: SHA-256.</dd></div>
+      <div class="term"><dt>Digital signature</dt><dd>Math proof that a message came from the holder of a private key and wasn't changed.</dd></div>
+      <div class="term"><dt>KEM (key encapsulation mechanism)</dt><dd>A way for two parties to end up with the same secret key over a public channel. ML-KEM is one.</dd></div>
+      <div class="term"><dt>Qubit</dt><dd>The quantum version of a bit. It can be in a superposition of 0 and 1, and qubits can be entangled.</dd></div>
+      <div class="term"><dt>Shor's algorithm</dt><dd>1994 quantum algorithm that factors numbers and solves discrete logs efficiently. Ends RSA and ECC.</dd></div>
+      <div class="term"><dt>Grover's algorithm</dt><dd>Quantum speed-up for brute-force search. Roughly halves the security bits of symmetric keys and hashes.</dd></div>
+      <div class="term"><dt>CRQC</dt><dd>Cryptographically relevant quantum computer: one big and reliable enough to break RSA-2048 or ECC in practice.</dd></div>
+      <div class="term"><dt>Q-Day</dt><dd>The day a CRQC exists. Nobody knows when.</dd></div>
+      <div class="term"><dt>Harvest now, decrypt later</dt><dd>Recording encrypted data today to decrypt it once a quantum computer exists.</dd></div>
+      <div class="term"><dt>PQC (post-quantum cryptography)</dt><dd>Classical algorithms designed to resist quantum attacks. Runs on normal hardware.</dd></div>
+      <div class="term"><dt>QKD (quantum key distribution)</dt><dd>Uses physics and special hardware to share keys. A different thing from PQC.</dd></div>
+      <div class="term"><dt>Lattice</dt><dd>A repeating grid of points in many dimensions. Finding short vectors or close points in it is believed hard, even for quantum computers.</dd></div>
+      <div class="term"><dt>LWE (Learning With Errors)</dt><dd>Solve linear equations where each one has small random noise. The core problem behind ML-KEM and ML-DSA.</dd></div>
+      <div class="term"><dt>Structured / module lattices</dt><dd>Lattices with extra algebraic symmetry, used to make keys small. This week's attack targets this structure.</dd></div>
+      <div class="term"><dt>ML-KEM (FIPS 203)</dt><dd>The standard post-quantum key exchange. Formerly Kyber.</dd></div>
+      <div class="term"><dt>ML-DSA (FIPS 204)</dt><dd>The standard general-purpose post-quantum signature. Formerly Dilithium.</dd></div>
+      <div class="term"><dt>SLH-DSA (FIPS 205)</dt><dd>Hash-based post-quantum signature. Very conservative, larger signatures. Formerly SPHINCS+.</dd></div>
+      <div class="term"><dt>FN-DSA</dt><dd>Compact lattice signature, formerly Falcon. Being standardized as FIPS 206.</dd></div>
+      <div class="term"><dt>HQC</dt><dd>Code-based KEM chosen in 2025 as a non-lattice backup to ML-KEM.</dd></div>
+      <div class="term"><dt>Hybrid</dt><dd>Running a classical and a post-quantum algorithm together so an attacker must break both. Example: X25519MLKEM768.</dd></div>
+      <div class="term"><dt>Crypto-agility</dt><dd>Designing systems so algorithms can be swapped quickly without rewrites or new hardware.</dd></div>
+      <div class="term"><dt>Galactic algorithm</dt><dd>Faster in theory, but only on inputs so huge it's never practical to run.</dd></div>
+      <div class="term"><dt>FIPS</dt><dd>US federal standards published by NIST. Where the official PQC algorithms live.</dd></div>
+      <div class="term"><dt>CBOM</dt><dd>Cryptographic bill of materials: an inventory of where and how your systems use crypto.</dd></div>
+      <div class="term"><dt>Mosca's inequality</dt><dd>If (data shelf life + migration time) &gt; time to Q-Day, you're already exposed.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ======================= RESOURCES ======================= -->
+<section class="part" id="resources">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>+</span> Resources</div>
+      <h2>Go further</h2>
+      <p class="sub">Hand-picked, from "first time hearing about this" to "I want to read the spec."</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter resources">
+      <button class="chip" data-f="all" aria-pressed="true">All</button>
+      <button class="chip" data-f="start" aria-pressed="false">Start here</button>
+      <button class="chip" data-f="std" aria-pressed="false">Standards</button>
+      <button class="chip" data-f="deep" aria-pressed="false">Deep dive</button>
+      <button class="chip" data-f="build" aria-pressed="false">Build</button>
+    </div>
+    <div class="res-grid">
+      <a class="res" data-c="start" href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" rel="noopener"><div class="rtop"><span class="chip m">Start here</span><span class="arrow">↗</span></div><h4>NIST Post-Quantum Cryptography project</h4><p>The official home of the competition, the standards and the timeline.</p><div class="lvl">csrc.nist.gov</div></a>
+      <a class="res" data-c="start" href="https://www.cisa.gov/quantum" target="_blank" rel="noopener"><div class="rtop"><span class="chip m">Start here</span><span class="arrow">↗</span></div><h4>CISA: Post-Quantum Cryptography Initiative</h4><p>US government guidance for organizations planning their migration.</p><div class="lvl">cisa.gov</div></a>
+      <a class="res" data-c="start" href="https://blog.cloudflare.com/tag/post-quantum/" target="_blank" rel="noopener"><div class="rtop"><span class="chip m">Start here</span><span class="arrow">↗</span></div><h4>Cloudflare blog: post-quantum</h4><p>Very readable posts on how PQC is being deployed across the real internet.</p><div class="lvl">blog.cloudflare.com</div></a>
+      <a class="res" data-c="std" href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener"><div class="rtop"><span class="chip b">Standard</span><span class="arrow">↗</span></div><h4>FIPS 203 · ML-KEM</h4><p>The key-encapsulation standard.</p><div class="lvl">spec · advanced</div></a>
+      <a class="res" data-c="std" href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener"><div class="rtop"><span class="chip b">Standard</span><span class="arrow">↗</span></div><h4>FIPS 204 · ML-DSA</h4><p>The lattice-based signature standard.</p><div class="lvl">spec · advanced</div></a>
+      <a class="res" data-c="std" href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener"><div class="rtop"><span class="chip b">Standard</span><span class="arrow">↗</span></div><h4>FIPS 205 · SLH-DSA</h4><p>The hash-based signature standard.</p><div class="lvl">spec · advanced</div></a>
+      <a class="res" data-c="std" href="https://csrc.nist.gov/pubs/ir/8547/ipd" target="_blank" rel="noopener"><div class="rtop"><span class="chip b">Standard</span><span class="arrow">↗</span></div><h4>NIST IR 8547 · Transition to PQC</h4><p>Where the 2030 / 2035 deprecation timeline for RSA and ECC comes from.</p><div class="lvl">guidance · intermediate</div></a>
+      <a class="res" data-c="deep" href="https://arxiv.org/abs/quant-ph/9508027" target="_blank" rel="noopener"><div class="rtop"><span class="chip y">Deep dive</span><span class="arrow">↗</span></div><h4>Shor (1994): the original paper</h4><p>Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer.</p><div class="lvl">paper · advanced</div></a>
+      <a class="res" data-c="deep" href="https://cims.nyu.edu/~regev/papers/lwesurvey.pdf" target="_blank" rel="noopener"><div class="rtop"><span class="chip y">Deep dive</span><span class="arrow">↗</span></div><h4>Regev: The Learning With Errors problem</h4><p>A survey by the person who introduced LWE. The best next step after section 03.</p><div class="lvl">survey · advanced</div></a>
+      <a class="res" data-c="deep" href="https://eprint.iacr.org/2015/1075" target="_blank" rel="noopener"><div class="rtop"><span class="chip y">Deep dive</span><span class="arrow">↗</span></div><h4>Mosca: Cybersecurity in an era with quantum computers</h4><p>Where the x + y &gt; z way of thinking comes from.</p><div class="lvl">paper · intermediate</div></a>
+      <a class="res" data-c="deep" href="https://nostarch.com/serious-cryptography-2nd-edition" target="_blank" rel="noopener"><div class="rtop"><span class="chip y">Book</span><span class="arrow">↗</span></div><h4>Serious Cryptography, 2nd ed.</h4><p>Jean-Philippe Aumasson's practical intro to modern crypto, with a post-quantum chapter.</p><div class="lvl">book · beginner → intermediate</div></a>
+      <a class="res" data-c="deep" href="https://www.coursera.org/learn/crypto" target="_blank" rel="noopener"><div class="rtop"><span class="chip y">Course</span><span class="arrow">↗</span></div><h4>Cryptography I (Dan Boneh, Stanford)</h4><p>The classic free course on how cryptography works, from the ground up.</p><div class="lvl">course · beginner</div></a>
+      <a class="res" data-c="build" href="https://openquantumsafe.org/" target="_blank" rel="noopener"><div class="rtop"><span class="chip o">Build</span><span class="arrow">↗</span></div><h4>Open Quantum Safe (liboqs)</h4><p>Open-source library and integrations for prototyping PQC in OpenSSL and more.</p><div class="lvl">code · intermediate</div></a>
+      <a class="res" data-c="build" href="https://pq-crystals.org/" target="_blank" rel="noopener"><div class="rtop"><span class="chip o">Build</span><span class="arrow">↗</span></div><h4>CRYSTALS (Kyber &amp; Dilithium)</h4><p>The team page behind ML-KEM and ML-DSA, with papers and reference code.</p><div class="lvl">code · advanced</div></a>
+      <a class="res" data-c="build" href="https://sphincs.org/" target="_blank" rel="noopener"><div class="rtop"><span class="chip o">Build</span><span class="arrow">↗</span></div><h4>SPHINCS+</h4><p>The project page behind SLH-DSA.</p><div class="lvl">code · advanced</div></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <h3>Found this useful?</h3>
+      <p>I'll keep this page updated as the standards and the research move. Follow along on X for the short versions, and send this to the one person on your team who keeps saying "we'll deal with quantum later."</p>
+      <div class="hero-row" style="margin-top:18px">
+        <a class="btn y" href="https://x.com/dr_cintas" target="_blank" rel="noopener">Follow @dr_cintas</a>
+        <button class="btn" id="share" type="button">Copy link</button>
+      </div>
+    </div>
+    <div>
+      <p style="margin-top:6px"><b style="color:var(--paper)">A note on accuracy.</b> This guide simplifies on purpose. Where it says "as far as we know," it means it: cryptography is a field where confidence is earned slowly and can be lost quickly. For anything you deploy, follow the official standards and your vendors' guidance.</p>
+      <small>© 2026 Alvaro Cintas · Educational content, not security advice for your specific system.</small>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

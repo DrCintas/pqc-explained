@@ -67,7 +67,8 @@
       <a href="#new">03 New algorithms</a>
       <a href="#timeline">04 Timeline</a>
       <a href="#news">05 This week</a>
-      <a href="#action">06 What to do</a>
+      <a href="#bitcoin">06 Bitcoin</a>
+      <a href="#action">07 What to do</a>
       <a href="#glossary">Glossary</a>
       <a href="#resources">Resources</a>
     </nav>
@@ -81,23 +82,33 @@
 <section class="hero">
   <div class="wrap">
     <div class="hero-row">
-      <span class="eyebrow"><span class="dot"></span>Free guide · no PhD required</span>
+      <span class="eyebrow"><span class="dot"></span>Free guide</span>
       <span class="chip y">Updated Dec 3, 2026</span>
     </div>
     <h1>Post&#8209;Quantum<br>Cryptography,<br><span class="hl">Explained.</span></h1>
-    <p class="lede">
-      Last week the internet's security plans got a little more urgent. This guide starts from <strong>"what even is encryption?"</strong>
-      and walks you all the way to <strong>what your team should do on Monday</strong>. It uses plain English and real diagrams, and you can open the deeper math whenever you want it.
-    </p>
+    <div class="lede">
+      <p>There's a new hot topic on X this week. Its name is <strong>Post-Quantum Cryptography</strong>, and it has caused <strong>MAJOR</strong> panic.</p>
+      <p>On Nov 30, Anthropic published a quantum attack on the math behind the new encryption standards. Two days later, eight of the biggest tech companies told everyone to migrate ASAP. Half my feed says everything is broken. The other half says nothing happened. Neither is true.</p>
+      <p>I've worked on post-quantum cryptography for about 10 years, my PhD included. So here's the whole story from zero: what encryption is, why quantum computers break it, what replaces it, and what this week's news really means. Simple first, with the deeper math one click away.</p>
+    </div>
     <div class="hero-row">
       <a class="btn y" href="#basics">Start from zero →</a>
       <a class="btn" href="#news">Just tell me what happened</a>
-      <a class="btn" href="#action">I need a migration plan</a>
+      <a class="btn" href="#bitcoin">What about Bitcoin?</a>
     </div>
     <div class="author">
       <div class="avatar">AC</div>
       <div><b>Dr. Alvaro Cintas</b> · ~10 years working on post-quantum cryptography (PhD on it) · <a href="https://x.com/dr_cintas" target="_blank" rel="noopener">@dr_cintas</a></div>
     </div>
+
+    <aside class="nl rv" aria-label="Newsletter">
+      <div class="nl-text">
+        <span class="callout-label">Newsletter</span>
+        <h3>Get the plain-English version first</h3>
+        <p>I write <b>Simplifying AI</b>, a free newsletter read by thousands. Five minutes a day on what's actually happening in AI and tech, explained like this page.</p>
+      </div>
+      <a class="btn y nl-btn" href="https://www.simplifyingai.co/subscribe" target="_blank" rel="noopener">Subscribe free →</a>
+    </aside>
 
     <div class="tldr rv">
       <div class="tldr-head"><span>The 60-second version</span><span>4 ideas</span></div>
@@ -594,7 +605,7 @@
 
       <div class="analogy rv">
         <span class="callout-label">Analogy</span>
-        <p>Someone proves a new route from Madrid to Paris is shorter, but it only beats the highway if you're driving a truck a million kilometres long. Interesting, real, worth publishing. Not something that changes your Friday commute.</p>
+        <p>Someone proves a new route from Madrid to Paris is shorter, but it only beats the highway if you're driving a truck a million kilometres long. Interesting, real, worth publishing. Not something that gets anyone to Paris faster.</p>
       </div>
 
       <h3 class="t">So why did eight companies tell everyone to hurry up?</h3>
@@ -647,17 +658,118 @@
   </div>
 </section>
 
-<!-- ======================= 06 ACTION ======================= -->
+<!-- ======================= 06 BITCOIN ======================= -->
+<section class="part" id="bitcoin">
+  <div class="wrap">
+    <div class="part-head rv">
+      <div class="part-num"><span>06</span> Bitcoin &amp; crypto</div>
+      <h2>What about<br>Bitcoin?</h2>
+      <p class="sub">The question I get the most. Short version: facts, the fixes on the table, and the trade-offs.</p>
+    </div>
+
+    <div class="read">
+      <div class="warn rv">
+        <span class="callout-label">Not financial advice</span>
+        <p>This section explains the cryptography. It is not advice to buy, sell or hold anything, and it makes no prediction about prices.</p>
+      </div>
+
+      <h3 class="t">The facts</h3>
+      <ul>
+        <li>Bitcoin signs transactions with <b>elliptic curves</b> (ECDSA and, since Taproot, Schnorr, both on secp256k1). Shor's algorithm breaks both. A big enough quantum computer could work out a private key from its public key and spend those coins.</li>
+        <li>Mining and addresses use <b>SHA-256</b> and RIPEMD-160 hashes. Grover only gives a square-root speedup against those, so mining isn't the real worry. Signatures are.</li>
+        <li>The danger depends on whether your <b>public key is already visible on-chain</b>. Some coins show it; many only show a hash of it until they're spent.</li>
+        <li>Common estimates put <b>roughly a quarter of all bitcoin</b> in outputs whose public key is already exposed, including early coins from 2009–2010 that have never moved.</li>
+        <li>Ethereum and most other chains use elliptic-curve signatures too, so the same problem applies. Every Ethereum account that has ever sent a transaction has revealed its public key.</li>
+      </ul>
+    </div>
+
+    <figure class="fig wide rv">
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 7 · Which coins are exposed</span></div>
+      <div class="fig-body">
+        <svg viewBox="0 0 880 300" role="img" aria-labelledby="f7t">
+          <title id="f7t">Left: coins whose public key is on-chain can be attacked at any time. Right: coins behind a hash only expose the key for a few minutes while a spend waits in the mempool.</title>
+          <rect x="30" y="24" width="400" height="252" rx="14" fill="#fffdf8" stroke="#141414" stroke-width="3"/>
+          <text x="54" y="58" class="svg-disp" font-size="19">PUBLIC KEY VISIBLE</text>
+          <text x="54" y="80" class="svg-mono" font-size="11.5">anyone can read it, forever</text>
+          <use href="#i-lock-open" x="376" y="36" width="34" height="42" fill="#ffd9c7"/>
+          <rect x="54" y="98" width="352" height="32" rx="8" fill="#f4efe6" stroke="#141414" stroke-width="2"/>
+          <text x="68" y="119" class="svg-mono" font-size="12">Early pay-to-public-key coins (2009–10)</text>
+          <rect x="54" y="138" width="352" height="32" rx="8" fill="#f4efe6" stroke="#141414" stroke-width="2"/>
+          <text x="68" y="159" class="svg-mono" font-size="12">Reused addresses (already spent from)</text>
+          <rect x="54" y="178" width="352" height="32" rx="8" fill="#f4efe6" stroke="#141414" stroke-width="2"/>
+          <text x="68" y="199" class="svg-mono" font-size="12">Taproot (P2TR) outputs</text>
+          <rect x="54" y="226" width="352" height="34" rx="8" fill="#ffd9c7" stroke="#141414" stroke-width="2"/>
+          <text x="230" y="248" text-anchor="middle" class="svg-mono" font-size="12.5" font-weight="700">quantum attacker: any time</text>
+
+          <rect x="450" y="24" width="400" height="252" rx="14" fill="#fffdf8" stroke="#141414" stroke-width="3"/>
+          <text x="474" y="58" class="svg-disp" font-size="19">ONLY A HASH VISIBLE</text>
+          <text x="474" y="80" class="svg-mono" font-size="11.5">key stays hidden until you spend</text>
+          <use href="#i-lock" x="796" y="36" width="34" height="42" fill="#d6f5e4"/>
+          <rect x="474" y="98" width="352" height="32" rx="8" fill="#f4efe6" stroke="#141414" stroke-width="2"/>
+          <text x="488" y="119" class="svg-mono" font-size="12">P2PKH / P2WPKH, never spent from</text>
+          <line x1="490" y1="178" x2="810" y2="178" stroke="#141414" stroke-width="3"/>
+          <rect x="736" y="166" width="74" height="24" rx="6" fill="#ffd84d" stroke="#141414" stroke-width="2"/>
+          <text x="490" y="164" class="svg-mono" font-size="11">hidden for years…</text>
+          <text x="773" y="210" text-anchor="middle" class="svg-mono" font-size="11">spend: key</text>
+          <text x="773" y="223" text-anchor="middle" class="svg-mono" font-size="11">shown ~10 min</text>
+          <rect x="474" y="232" width="352" height="34" rx="8" fill="#d6f5e4" stroke="#141414" stroke-width="2"/>
+          <text x="650" y="254" text-anchor="middle" class="svg-mono" font-size="12.5" font-weight="700">attacker must crack it in minutes</text>
+        </svg>
+      </div>
+      <figcaption><b>Not all coins are equal.</b> A hash works like a sealed envelope over the public key. Once you spend, the envelope opens and the key sits in the mempool until the transaction is confirmed.</figcaption>
+    </figure>
+
+    <div class="read">
+      <h3 class="t">The fixes on the table</h3>
+      <ul>
+        <li><b>New quantum-safe address types.</b> BIP-360 proposes a new output type that can be locked with post-quantum signatures. Candidates include hash-based schemes like SLH-DSA, and lattice schemes like ML-DSA and FN-DSA.</li>
+        <li><b>A soft fork to turn it on.</b> Bitcoin changes need wide agreement from developers, miners, exchanges and node operators. Past upgrades like SegWit and Taproot took years.</li>
+        <li><b>Everyone moves their own coins.</b> Nobody can migrate your coins for you. Each holder has to send them to a new quantum-safe address.</li>
+        <li><b>What to do with coins that never move.</b> Some proposals would phase out old signatures after a deadline, which freezes coins that weren't migrated. Others say that breaks Bitcoin's core promise. This is the hardest debate.</li>
+      </ul>
+    </div>
+
+    <div class="grid2 rv">
+      <div class="card m">
+        <span class="chip m">Pros of migrating early</span>
+        <ul class="pc">
+          <li>Coins are protected before any quantum computer exists.</li>
+          <li>Time to test the new code calmly, not in a panic.</li>
+          <li>Shrinks the pool of exposed coins an attacker could target.</li>
+          <li>Avoids a sudden loss of trust if a breakthrough is announced.</li>
+        </ul>
+      </div>
+      <div class="card o">
+        <span class="chip r">Cons and costs</span>
+        <ul class="pc">
+          <li>Signatures get 10–100× bigger than today's 64 bytes, so fewer transactions fit in a block and fees go up.</li>
+          <li>Needs a soft fork and broad consensus, which is slow and political.</li>
+          <li>Lost or forgotten keys can never migrate, so the "freeze or not" fight can't be avoided.</li>
+          <li>The new algorithms have far less real-world history, and this week's news is a reminder that lattices are still being studied.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="read">
+      <div class="note rv">
+        <span class="callout-label">Bottom line</span>
+        <p>Nobody can steal bitcoin with a quantum computer today. But the fix takes years of agreement plus every holder moving their own coins, so the work has to start long before Q-Day. This week's news made more people notice that.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 07 ACTION ======================= -->
 <section class="part" id="action">
   <div class="wrap">
     <div class="part-head rv">
-      <div class="part-num"><span>06</span> What to do</div>
+      <div class="part-num"><span>07</span> What to do</div>
       <h2>A migration plan<br>that's actually doable</h2>
       <p class="sub">For engineering leads, security teams and founders. You don't need a quantum physicist. You need an inventory and a plan.</p>
     </div>
 
     <figure class="fig wide rv">
-      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 7 · Crypto-agility</span></div>
+      <div class="fig-bar"><span class="lights"><i></i><i></i><i></i></span><span>Fig. 8 · Crypto-agility</span></div>
       <div class="fig-body">
         <svg viewBox="0 0 880 270" role="img" aria-labelledby="f7t">
           <title id="f7t">Hard-coded: algorithm calls are scattered all through the code. Agile: the app calls one crypto layer, and algorithms plug in and out like cartridges.</title>

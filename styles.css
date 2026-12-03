@@ -126,6 +126,24 @@ section.part { padding: 96px 0 40px; }
 }
 .hero .lede { font-size: clamp(18px, 2vw, 21px); max-width: 640px; color: var(--ink-2); margin: 0 0 28px; }
 .hero .lede strong { color: var(--ink); }
+.hero .lede p { margin: 0 0 14px; }
+.hero .lede p:first-child { font-size: 1.12em; color: var(--ink); }
+
+/* ---------- newsletter CTA ---------- */
+.nl {
+  display: flex; align-items: center; gap: 24px; margin: 30px 0 6px;
+  background: var(--yellow-soft); border: 2px solid var(--ink); border-radius: var(--r);
+  box-shadow: var(--shadow); padding: 20px 22px;
+}
+.nl h3 { font-family: var(--f-display); font-weight: 900; font-size: 22px; margin: 0 0 6px; line-height: 1.15; }
+.nl p { margin: 0; max-width: 560px; }
+.nl-text { flex: 1; }
+.nl-btn { flex-shrink: 0; }
+@media (max-width: 640px) { .nl { flex-direction: column; align-items: flex-start; } }
+
+/* ---------- bitcoin pros/cons ---------- */
+.pc { margin: 12px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.pc li { margin-bottom: 6px; }
 .hero-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; cursor: pointer;

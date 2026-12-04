@@ -84,6 +84,10 @@
     <div class="hero-row">
       <span class="eyebrow"><span class="dot"></span>Free guide</span>
       <span class="chip y">Updated Dec 3, 2026</span>
+      <a class="byline" href="https://x.com/dr_cintas" target="_blank" rel="noopener">
+        <img src="https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/user/profile_picture/d020cf71-dee6-4e38-9afc-8597d4bdec18/Definitiva.png" alt="Dr. Alvaro Cintas" width="34" height="34">
+        <span>By <b>Dr. Cintas</b></span>
+      </a>
     </div>
     <h1>Post&#8209;Quantum<br>Cryptography,<br><span class="hl">Explained.</span></h1>
     <div class="lede">
@@ -96,18 +100,19 @@
       <a class="btn" href="#news">Just tell me what happened</a>
       <a class="btn" href="#bitcoin">What about Bitcoin?</a>
     </div>
-    <div class="author">
-      <div class="avatar">AC</div>
-      <div><b>Dr. Alvaro Cintas</b> · ~10 years working on post-quantum cryptography (PhD on it) · <a href="https://x.com/dr_cintas" target="_blank" rel="noopener">@dr_cintas</a></div>
-    </div>
 
     <aside class="nl rv" aria-label="Newsletter">
+      <span class="nl-sticker">Free</span>
       <div class="nl-text">
-        <span class="callout-label">Newsletter</span>
-        <h3>Get the plain-English version first</h3>
-        <p>I write <b>Simplifying AI</b>, a free newsletter read by thousands. Five minutes a day on what's actually happening in AI and tech, explained like this page.</p>
+        <span class="callout-label">Newsletter · Simplifying AI</span>
+        <h3>Learn the latest in AI &amp; tech in 5&nbsp;minutes a day.</h3>
+        <p>Join thousands of readers getting the news, tools and tutorials that matter, explained in plain English like this page.</p>
       </div>
-      <a class="btn y nl-btn" href="https://www.simplifyingai.co/subscribe" target="_blank" rel="noopener">Subscribe free →</a>
+      <div class="nl-form">
+        <iframe src="https://subscribe-forms.beehiiv.com/339d9079-cd5b-4794-9c0d-3f5ea824663c" class="beehiiv-embed" title="Subscribe to Simplifying AI" frameborder="0" scrolling="no" style="width:100%;max-width:100%;margin:0;border-radius:0;background-color:transparent;"></iframe>
+        <a class="btn y nl-fallback" href="https://www.simplifyingai.co/subscribe" target="_blank" rel="noopener">Subscribe free →</a>
+        <div class="nl-fine">Free · No spam · Unsubscribe anytime</div>
+      </div>
     </aside>
 
     <div class="tldr rv">
@@ -678,7 +683,7 @@
         <li>Bitcoin signs transactions with <b>elliptic curves</b> (ECDSA and, since Taproot, Schnorr, both on secp256k1). Shor's algorithm breaks both. A big enough quantum computer could work out a private key from its public key and spend those coins.</li>
         <li>Mining and addresses use <b>SHA-256</b> and RIPEMD-160 hashes. Grover only gives a square-root speedup against those, so mining isn't the real worry. Signatures are.</li>
         <li>The danger depends on whether your <b>public key is already visible on-chain</b>. Some coins show it; many only show a hash of it until they're spent.</li>
-        <li>Common estimates put <b>roughly a quarter of all bitcoin</b> in outputs whose public key is already exposed, including early coins from 2009–2010 that have never moved.</li>
+        <li>A 2026 <a href="https://research.glassnode.com/measuring-bitcoins-quantum-exposed-supply/" target="_blank" rel="noopener">Glassnode analysis</a> puts <b>about 30% of all bitcoin (~6 million BTC)</b> in outputs whose public key is already exposed. About 1.7 million BTC of that sits in early pay-to-public-key outputs, many from 2009–2010 that have never moved. Most of the rest is exposed through address reuse.</li>
         <li>Ethereum and most other chains use elliptic-curve signatures too, so the same problem applies. Every Ethereum account that has ever sent a transaction has revealed its public key.</li>
       </ul>
     </div>
@@ -722,8 +727,9 @@
     <div class="read">
       <h3 class="t">The fixes on the table</h3>
       <ul>
-        <li><b>New quantum-safe address types.</b> BIP-360 proposes a new output type that can be locked with post-quantum signatures. Candidates include hash-based schemes like SLH-DSA, and lattice schemes like ML-DSA and FN-DSA.</li>
-        <li><b>A soft fork to turn it on.</b> Bitcoin changes need wide agreement from developers, miners, exchanges and node operators. Past upgrades like SegWit and Taproot took years.</li>
+        <li><b>Hide the public key first.</b> <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki" target="_blank" rel="noopener">BIP-360 (Pay-to-Merkle-Root, P2MR)</a> is a Taproot-like output type with the key-path spend removed, so the public key isn't exposed on-chain at rest. It was added to the BIP repository as a draft and is not active on the network. On its own it does not add post-quantum signatures.</li>
+        <li><b>Then add post-quantum signatures.</b> That needs a separate soft fork. Candidates include hash-based schemes like SLH-DSA and lattice schemes like ML-DSA and FN-DSA.</li>
+        <li><b>Broad agreement to turn it on.</b> Bitcoin changes need wide agreement from developers, miners, exchanges and node operators. Past upgrades like SegWit and Taproot took years.</li>
         <li><b>Everyone moves their own coins.</b> Nobody can migrate your coins for you. Each holder has to send them to a new quantum-safe address.</li>
         <li><b>What to do with coins that never move.</b> Some proposals would phase out old signatures after a deadline, which freezes coins that weren't migrated. Others say that breaks Bitcoin's core promise. This is the hardest debate.</li>
       </ul>
@@ -742,7 +748,7 @@
       <div class="card o">
         <span class="chip r">Cons and costs</span>
         <ul class="pc">
-          <li>Signatures get 10–100× bigger than today's 64 bytes, so fewer transactions fit in a block and fees go up.</li>
+          <li>Signatures get roughly 10× to 120× bigger: 666 bytes (FN-DSA) to 7,856 bytes (SLH-DSA), versus 64 bytes for a Schnorr signature today. Fewer transactions fit in a block, so fees tend to rise.</li>
           <li>Needs a soft fork and broad consensus, which is slow and political.</li>
           <li>Lost or forgotten keys can never migrate, so the "freeze or not" fight can't be avoided.</li>
           <li>The new algorithms have far less real-world history, and this week's news is a reminder that lattices are still being studied.</li>
@@ -939,5 +945,6 @@
 </footer>
 
 <script src="app.js"></script>
+<script async src="https://subscribe-forms.beehiiv.com/embed.js"></script>
 </body>
 </html>

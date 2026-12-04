@@ -129,17 +129,38 @@ section.part { padding: 96px 0 40px; }
 .hero .lede p { margin: 0 0 14px; }
 .hero .lede p:first-child { font-size: 1.12em; color: var(--ink); }
 
+/* ---------- byline ---------- */
+.byline {
+  display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink);
+  background: var(--card); border: 2px solid var(--ink); border-radius: 999px;
+  padding: 3px 14px 3px 3px; box-shadow: 2px 2px 0 var(--ink); font-size: 14px;
+  transition: transform .12s, box-shadow .12s;
+}
+.byline:hover { transform: translate(-1px,-1px); box-shadow: 3px 3px 0 var(--ink); }
+.byline img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); object-fit: cover; background: var(--yellow); }
+
 /* ---------- newsletter CTA ---------- */
 .nl {
-  display: flex; align-items: center; gap: 24px; margin: 30px 0 6px;
-  background: var(--yellow-soft); border: 2px solid var(--ink); border-radius: var(--r);
-  box-shadow: var(--shadow); padding: 20px 22px;
+  position: relative; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 28px;
+  margin: 34px 0 8px; background: var(--orange); border: 3px solid var(--ink); border-radius: var(--r);
+  box-shadow: 8px 8px 0 var(--ink); padding: 28px 30px;
 }
-.nl h3 { font-family: var(--f-display); font-weight: 900; font-size: 22px; margin: 0 0 6px; line-height: 1.15; }
-.nl p { margin: 0; max-width: 560px; }
-.nl-text { flex: 1; }
-.nl-btn { flex-shrink: 0; }
-@media (max-width: 640px) { .nl { flex-direction: column; align-items: flex-start; } }
+.nl h3 { font-family: var(--f-display); font-weight: 900; font-size: clamp(24px, 3vw, 34px); margin: 0 0 10px; line-height: 1.05; color: var(--ink); }
+.nl p { margin: 0; color: var(--ink); font-size: 16px; }
+.nl .callout-label { background: var(--yellow); }
+.nl-form { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 14px; }
+.nl-form iframe.beehiiv-embed { display: block; width: 100% !important; max-width: 100% !important; height: 0 !important; visibility: hidden; }
+.nl-form.has-embed iframe.beehiiv-embed { height: var(--bh, 56px) !important; visibility: visible; }
+.nl-form.has-embed .nl-fallback { display: none; }
+.btn.nl-fallback { width: 100%; justify-content: center; font-size: 17px; padding: 14px 18px; }
+.nl-fine { font-family: var(--f-mono); font-size: 11.5px; margin-top: 8px; color: var(--ink-2); }
+.nl-fine a { color: var(--ink); }
+.nl-sticker {
+  position: absolute; top: -16px; right: 22px; transform: rotate(6deg);
+  background: var(--yellow); border: 2px solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--f-display); font-weight: 900; text-transform: uppercase; font-size: 15px; padding: 3px 10px;
+}
+@media (max-width: 760px) { .nl { grid-template-columns: 1fr; padding: 24px 18px; box-shadow: 5px 5px 0 var(--ink); } }
 
 /* ---------- bitcoin pros/cons ---------- */
 .pc { margin: 12px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }

@@ -268,4 +268,19 @@
     catch { share.textContent = location.href.split("#")[0]; }
     setTimeout(() => (share.textContent = "Copy link"), 2200);
   });
+
+  // Newsletter: show the embedded Beehiiv form once it reports a compact (email + button) layout.
+  const nlForm = document.querySelector('.nl-form');
+  if (nlForm) {
+    window.addEventListener('message', (e) => {
+      if (e.origin !== 'https://subscribe-forms.beehiiv.com') return;
+      const d = e.data;
+      if (!d || d.type !== 'beehiiv:styles' || !d.payload) return;
+      const h = parseFloat(d.payload.height);
+      if (h > 0 && h <= 160) {
+        nlForm.style.setProperty('--bh', h + 'px');
+        nlForm.classList.add('has-embed');
+      }
+    });
+  }
 })();

@@ -149,7 +149,10 @@ section.part { padding: 96px 0 40px; }
 .nl p { margin: 0; color: var(--ink); font-size: 16px; }
 .nl .callout-label { background: var(--yellow); }
 .nl-form { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 14px; }
-.nl-form.has-embed .nl-fallback { display: none; }
+.nl-form.has-embed .nl-fallback, .nl-form.is-subbed .nl-fallback { display: none; }
+.nl-subbed { display: none; font-weight: 800; font-size: 17px; background: var(--mint-soft); border: 2px solid var(--ink); border-radius: 10px; padding: 14px 16px; text-align: center; }
+.nl-form.is-subbed .nl-subbed { display: block; }
+.nl-form.is-subbed .nl-embed { display: none; }
 .btn.nl-fallback { width: 100%; justify-content: center; font-size: 17px; padding: 14px 18px; }
 .nl-fine { font-family: var(--f-mono); font-size: 11.5px; margin-top: 8px; color: var(--ink-2); }
 .nl-fine a { color: var(--ink); }

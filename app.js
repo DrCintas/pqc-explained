@@ -269,17 +269,21 @@
     setTimeout(() => (share.textContent = "Copy link"), 2200);
   });
 
-  // Newsletter: hide the fallback button once Beehiiv's loader has inserted its form.
+  // Newsletter: Beehiiv's loader inserts the form; swap the fallback button out only once the
+  // form has actually sized itself. Beehiiv hides the form for people who already subscribed
+  // (it marks the script with data-bhv-suppressed), so show a thank-you instead.
   const nlForm = document.querySelector('.nl-form');
   const nlEmbed = nlForm && nlForm.querySelector('.nl-embed');
   if (nlEmbed) {
-    const check = () => {
-      if (nlEmbed.querySelector('iframe')) { nlForm.classList.add('has-embed'); return true; }
-      return false;
+    const update = () => {
+      const script = nlEmbed.querySelector('script[data-beehiiv-form]');
+      if (script && script.getAttribute('data-bhv-suppressed')) {
+        nlForm.classList.add('is-subbed'); nlForm.classList.remove('has-embed'); return;
+      }
+      const f = nlEmbed.querySelector('iframe');
+      nlForm.classList.toggle('has-embed', !!(f && f.getAttribute('data-bhv-sized')));
     };
-    if (!check()) {
-      const mo = new MutationObserver(() => { if (check()) mo.disconnect(); });
-      mo.observe(nlEmbed, { childList: true, subtree: true });
-    }
+    new MutationObserver(update).observe(nlEmbed, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-bhv-sized', 'data-bhv-suppressed'] });
+    update();
   }
 })();

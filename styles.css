@@ -149,8 +149,6 @@ section.part { padding: 96px 0 40px; }
 .nl p { margin: 0; color: var(--ink); font-size: 16px; }
 .nl .callout-label { background: var(--yellow); }
 .nl-form { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 14px; }
-.nl-form iframe.beehiiv-embed { display: block; width: 100% !important; max-width: 100% !important; height: 0 !important; visibility: hidden; }
-.nl-form.has-embed iframe.beehiiv-embed { height: var(--bh, 56px) !important; visibility: visible; }
 .nl-form.has-embed .nl-fallback { display: none; }
 .btn.nl-fallback { width: 100%; justify-content: center; font-size: 17px; padding: 14px 18px; }
 .nl-fine { font-family: var(--f-mono); font-size: 11.5px; margin-top: 8px; color: var(--ink-2); }
